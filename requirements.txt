@@ -1,0 +1,11 @@
+lgpio==0.2.2.0
+libusb1==3.4.0
+mfrc522-python==0.0.9
+ndeflib==0.3.3
+nfcpy==1.0.4
+pyDes==2.0.1
+pygame==2.6.1
+pyserial==3.5
+RPi.GPIO==0.7.1
+setuptools==84.0.0
+spidev==3.8
