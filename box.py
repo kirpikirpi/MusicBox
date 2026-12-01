@@ -1,23 +1,23 @@
 from mfrc522 import SimpleMFRC522
 from pathlib import Path
-from pygame import mixer, time
+import pygame
 import time
 import lgpio
 import threading
 
-CHIP = 0
+#CHIP = 0
 #all pins are GIPO, not pin nr.
-PIN_off=27 #red, off button
-PIN_v_up=4 #yellow, plus pin, raise volume
-PIN_v_down=17 #blue, lower volume
+#PIN_off=27 #red, off button
+#PIN_v_up=4 #yellow, plus pin, raise volume
+#PIN_v_down=17 #blue, lower volume
 
-h = lgpio.gpiochip_open(CHIP) #hendl
-lgpio.gpio_claim_alert(h, PIN_off, lgpio.RISING_EDGE, lgpio.SET_PULL_UP)
-lgpio.gpio_claim_alert(h, PIN_v_up, lgpio.RISING_EDGE, lgpio.SET_PULL_UP)
-lgpio.gpio_claim_alert(h, PIN_v_down, lgpio.RISING_EDGE, lgpio.SET_PULL_UP)
-lgpio.gpio_set_debounce_micros(h, PIN_off, 100_000)   # 200 ms equals bouncetime=200
-lgpio.gpio_set_debounce_micros(h, PIN_v_up, 100_000)
-lgpio.gpio_set_debounce_micros(h, PIN_v_down, 100_000)
+#h = lgpio.gpiochip_open(CHIP) #hendl
+#lgpio.gpio_claim_alert(h, PIN_off, lgpio.RISING_EDGE, lgpio.SET_PULL_UP)
+#lgpio.gpio_claim_alert(h, PIN_v_up, lgpio.RISING_EDGE, lgpio.SET_PULL_UP)
+#lgpio.gpio_claim_alert(h, PIN_v_down, lgpio.RISING_EDGE, lgpio.SET_PULL_UP)
+#lgpio.gpio_set_debounce_micros(h, PIN_off, 100_000)   # 200 ms equals bouncetime=200
+#lgpio.gpio_set_debounce_micros(h, PIN_v_up, 100_000)
+#lgpio.gpio_set_debounce_micros(h, PIN_v_down, 100_000)
 
 pygame.mixer.init(channels=1)
 reader = SimpleMFRC522()
@@ -36,7 +36,7 @@ def play_soundtrack(soundtrack_path, volume):
 
 #takes in text from RFID scanner and returns a path string
 def build_path(txt):
-    path = Path("/home/raspberry/MusicBox/AudioResources")
+    path = Path("/home/box/Audio_Resources")
     audioFile = txt.rstrip()
     audio = path/audioFile
     return audio
@@ -59,9 +59,9 @@ def shutdown(chip, channel, level, timestamp):
     print("shutting down...")
 
 #callbacks for buttons
-cb = lgpio.callback(h, PIN_off, lgpio.RISING_EDGE, shutdown)
-cb1 = lgpio.callback(h, PIN_v_up, lgpio.RISING_EDGE, volume_change)
-cb2 = lgpio.callback(h, PIN_v_down, lgpio.RISING_EDGE, volume_change)
+#cb = lgpio.callback(h, PIN_off, lgpio.RISING_EDGE, shutdown)
+#cb1 = lgpio.callback(h, PIN_v_up, lgpio.RISING_EDGE, volume_change)
+#cb2 = lgpio.callback(h, PIN_v_down, lgpio.RISING_EDGE, volume_change)
 
 while True:
     id, text = reader.read()
@@ -85,7 +85,8 @@ try:
 except KeyboardInterrupt:
     pass
 finally:
-    cb.cancel()
-    cb1.cancel()
-    cb2.cancel()
-    lgpio.gpiochip_close(h)
+    pass
+   # cb.cancel()
+   # cb1.cancel()
+   # cb2.cancel()
+   # lgpio.gpiochip_close(h)
