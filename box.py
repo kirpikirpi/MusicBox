@@ -96,6 +96,9 @@ while True:
     reset_timer()
     time.sleep(1)
 
+
+###TODO: if song is finished and tag is timeout, last played is None
+
 try:
     while True:
         time.sleep(1)
