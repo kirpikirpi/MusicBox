@@ -7,7 +7,7 @@ import threading
 
 CHIP = 0
 #all pins are GIPO, not pin nr.
-PIN_off=27 #red, off button
+PIN_off=27 #red, off button-not connected right now 011226
 PIN_v_up=16 #yellow, plus pin, raise volume
 PIN_v_down=17 #blue, lower volume
 
@@ -63,6 +63,20 @@ cb = lgpio.callback(h, PIN_off, lgpio.RISING_EDGE, shutdown)
 cb1 = lgpio.callback(h, PIN_v_up, lgpio.RISING_EDGE, volume_change)
 cb2 = lgpio.callback(h, PIN_v_down, lgpio.RISING_EDGE, volume_change)
 
+#Timout logic (no tag scanned)
+timer = None
+
+def on_timeout():
+    print("tag timeout")
+    pygame.mixer.music.pause()
+
+def reset_timer(ms=1500):
+    global timer
+    if timer:
+        timer.cancel()
+    timer = threading.Timer(ms/1000, on_timeout)
+    timer.start()
+
 while True:
     id, text = reader.read()
     tag_present = text.count(".wav")>0
@@ -74,9 +88,12 @@ while True:
             play_soundtrack(build_path(text), volume)
             last_played = text
             print(f"last played: {last_played}")
+        elif (text == last_played) and not playing:
+            pygame.mixer.music.unpause()
     else:
         if not playing:
             last_played = None
+    reset_timer()
     time.sleep(1)
 
 try:
@@ -85,7 +102,6 @@ try:
 except KeyboardInterrupt:
     pass
 finally:
-   # pass
     cb.cancel()
     cb1.cancel()
     cb2.cancel()
